@@ -581,7 +581,7 @@ html.wide #game .level-head b { font-size: 1.4rem; }
     </div>
     <button class="ghost" id="chanBtn" type="button">Канал</button>
     <button class="play" id="setBack" type="button">Назад в меню</button>
-    <p class="ver">Версия игры: 2</p>
+    <p class="ver">Версия игры: 3</p>
   </section>
 
   <section class="controls" id="controls" hidden>
@@ -1789,7 +1789,7 @@ if (typeof THREE === "undefined") {
     var m = NET && NET.map; if (!m) return; function arr(s) { return Uint8Array.from(s, Number); }
     blocked = arr(m.b); pit = arr(m.pit); trap = arr(m.trap); human = { x: m.h[0], y: m.h[1] }; posts = m.g.map(function (q) { return { x: q[0], y: q[1] }; }); hasGuard = posts.length > 0;
   }
-  function netShow() { NET.t0 = performance.now(); spyStop(); netEl.hidden = true; menu.hidden = true; NET.on = true; NET.won = false; ch.fly = ch.clip = ch.cash = ch.auto = false; $("pauseShopBtn").hidden = true; pauseScreen.hidden = true; goPlay(); startBtn.disabled = false; Object.keys(NET.pl).forEach(function (k) { var a = NET.pl[k]; a.x = START.x; a.y = START.y; a.p = { x: a.x, y: a.y }; a.safe = 0; }); }
+  function netShow() { NET.t0 = performance.now(); spyStop(); netEl.hidden = true; menu.hidden = true; NET.on = true; NET.won = false; ch.fly = ch.clip = ch.cash = ch.auto = false; pauseScreen.hidden = true; goPlay(); startBtn.disabled = false; Object.keys(NET.pl).forEach(function (k) { var a = NET.pl[k]; a.x = START.x; a.y = START.y; a.p = { x: a.x, y: a.y }; a.safe = 0; }); }
   function netStart(lv) { NET.level = lv === END ? END + 1 : lv; NET.map = null; netShow(); netAll(netMap()); netNote("Вместе играют: " + NET.set.filter(function (n) { return n === NET.me || NET.here[n]; }).map(function (n) { return NET.names[n]; }).join(", ")); }
 
   function hostGot(who, d) {
@@ -1840,7 +1840,7 @@ if (typeof THREE === "undefined") {
   function netWon(who) {
     if (state === "won") return; state = "won"; clearHeld(); stopVoices(); pauseScreen.hidden = true;
     var mine = who === NET.me, reward = mine ? 20 + 10 * save.income : 0; spyStop(); $("spyModal").hidden = true; save.money += reward; if (save.level === level) { save.level = level + 1; passed(level); } persist(); updateHud();
-    var host = NET.role === "host"; showMain(mine ? "Ты первый!" : "Денис пойман!", mine ? "Ты поймал Дениса и получаешь +" + reward + " грн. Остальные: 0 грн." : "Первым был игрок " + (NET.names[who] || "Игрок") + ", деньги у него. Ты: 0 грн.", host ? "Следующий уровень" : "Ждём ведущего", false, host ? "netnext" : "netwait"); startBtn.disabled = !host;
+    var host = NET.role === "host"; showMain(mine ? "Ты первый!" : "Денис пойман!", mine ? "Ты поймал Дениса и получаешь +" + reward + " грн. Остальные: 0 грн." : "Первым был игрок " + (NET.names[who] || "Игрок") + ", деньги у него. Ты: 0 грн.", host ? "Следующий уровень" : "Ждём ведущего", true, host ? "netnext" : "netwait"); startBtn.disabled = !host;
   }
   /* поймали или упал: в сетевой игре возвращаешься на старт, а друзья играют дальше */
   function netDown(txt) {
@@ -2781,12 +2781,13 @@ if (typeof THREE === "undefined") {
   }
 
   shopBtn.addEventListener("click", function () { renderShop(); cardMain.hidden = true; cardShop.hidden = false; });
+  function netLive() { return !!(NET && NET.on) && (state === "running" || state === "falling"); }
   backBtn.addEventListener("click", function () {
-    if (state === "paused") { overlay.hidden = true; cardShop.hidden = true; cardMain.hidden = false; pauseScreen.hidden = false; return; }
+    if (state === "paused" || netLive()) { overlay.hidden = true; cardShop.hidden = true; cardMain.hidden = false; pauseScreen.hidden = false; return; }
     cardShop.hidden = true; cardMain.hidden = false;
   });
   $("pauseShopBtn").addEventListener("click", function () {
-    if (state !== "paused") return;
+    if (state !== "paused" && !netLive()) return;
     pauseScreen.hidden = true; renderShop(); cardMain.hidden = true; cardShop.hidden = false; overlay.hidden = false;
   });
 
@@ -2930,7 +2931,7 @@ if (typeof THREE === "undefined") {
   }
 
   function pause() {
-    if (NET && NET.on) { if (state === "running" || state === "falling") { clearHeld(); pauseScreen.hidden = !pauseScreen.hidden; } return; }
+    if (NET && NET.on) { if (state === "running" || state === "falling") { clearHeld(); if (!overlay.hidden) { backBtn.click(); return; } pauseScreen.hidden = !pauseScreen.hidden; } return; }
     if (state !== "running") return;
     state = "paused"; clearHeld(); stopVoices();
     overlay.hidden = true; cardShop.hidden = true; cardMain.hidden = false; pauseScreen.hidden = false; drawCornerLights(pauseLights, performance.now() / 1000);
@@ -3077,7 +3078,7 @@ if (typeof THREE === "undefined") {
       passMsg.className = "pass-msg ok"; passMsg.textContent = NET && NET.on ? "Пароль верный! Кнопка «П» открыта." : "Пароль верный! Кнопка «П» появится в сетевой игре.";
       setTimeout(closePass, 1800);
     } else if (pv === "1020") {
-      save.locsAll = true; persist();
+      save.locsAll = true; if (NET && NET.keep) NET.keep.locsAll = true; persist();
       passMsg.className = "pass-msg ok"; passMsg.textContent = "Все локации открыты! Они в меню под карандашом.";
       setTimeout(closePass, 1800);
     } else if (pv === "9120") {
