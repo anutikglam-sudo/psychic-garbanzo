@@ -359,6 +359,9 @@ button.ctrl { width: 100%; min-height: 50px; }
 .n-status { margin: 0; font-weight: 700; line-height: 1.4; color: #ffd23f; } .n-status.bad { color: #ff6b6b; }
 .n-people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; } .n-people li { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 2px dashed var(--line); background: var(--card); } .n-people li.ok { border-style: solid; border-color: #7dff9a; } .n-people b { overflow-wrap: anywhere; } .n-people span { color: #a9b7a4; font-weight: 500; flex-shrink: 0; }
 #net button:disabled, #startBtn:disabled { opacity: 0.45; }
+.spy-bar { position: absolute; z-index: 9; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 16px; background: rgba(0,0,0,0.8); border: 2px solid #ffd23f; color: #fff; text-align: center; } .spy-bar div { display: flex; gap: 8px; } .spy-bar button { min-height: 44px; padding: 0 16px; }
+#game.spying .pad { visibility: hidden; }
+.spy-list { display: flex; flex-direction: column; gap: 8px; } .spy-list button { min-height: 48px; padding: 8px 14px; border-radius: 12px; background: #000; border: 2px solid #555; color: #fff; font-size: 1rem; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; } .spy-list button span { font-size: 0.82rem; color: #a9b7a4; } .spy-list button.sus { border-color: #ff3b2f; } .spy-list button.sus span { color: #ff8a80; }
 .invite { padding: 14px; border-radius: 12px; border: 2px dashed #ffd23f; background: #000; color: #fff; font-weight: 700; font-size: 1.05rem; text-align: center; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .invite.code { font-size: 1.9rem; letter-spacing: 0.18em; }
 /* мир */
@@ -384,6 +387,10 @@ button.ctrl { width: 100%; min-height: 50px; }
 /* пароль */
 .pass-modal { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.7); padding: 16px; }
 .pass-box { width: min(320px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 18px; background: #1a0d0d; border: 2px solid #8c1b1b; text-align: center; color: #fff; }
+.x-btn, .pass-box .x-btn { flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; box-sizing: border-box; padding: 0; border-radius: 50%; border: 2px solid #ff5a4d; background: #000; color: #fff; font: 700 1.3rem/1 system-ui, sans-serif; display: grid; place-items: center; cursor: pointer; }
+.pass-box > .x-btn { position: sticky; top: 0; z-index: 2; align-self: flex-end; margin: -14px -14px -42px 0; } .pass-box > .x-btn + h3 { padding: 0 40px; min-height: 34px; }
+.spy-bar > .x-btn { position: absolute; right: -10px; top: -22px; } .cheat-panel > .x-btn { align-self: flex-end; }
+.ver { margin: 6px 0 0; text-align: center; font-size: 0.8rem; color: #a9b7a4; }
 .pass-box h3 { margin: 0; font-size: 1.25rem; }
 .pass-box input { font: inherit; font-size: 1.6rem; letter-spacing: 0.4em; text-align: center; padding: 10px; border-radius: 12px; border: 2px solid #555; background: #000; color: #fff; }
 .pass-box input.cmd-input { font-size: 1.05rem; letter-spacing: 0; width: 100%; min-width: 0; box-sizing: border-box; }
@@ -475,8 +482,8 @@ html.wide #game .level-head b { font-size: 1.4rem; }
     <h2>Сетевая игра</h2>
     <div class="p-new" id="netOff">
       <p class="p-note" id="netOffTxt"></p>
-      <button class="play" id="siteCopy" type="button">Скопировать ссылку на игру</button>
       <a class="end-link" id="siteOpen" target="_blank" rel="noopener noreferrer">Открыть игру</a>
+      <button class="ghost" id="siteCopy" type="button">Скопировать ссылку на игру</button>
     </div>
     <div class="p-new" id="netForm">
       <p class="p-note">Ты играешь как <b id="netMe"></b>. Создай игру и отправь друзьям ссылку. Они откроют её, и вы окажетесь вместе.</p>
@@ -574,6 +581,7 @@ html.wide #game .level-head b { font-size: 1.4rem; }
     </div>
     <button class="ghost" id="chanBtn" type="button">Канал</button>
     <button class="play" id="setBack" type="button">Назад в меню</button>
+    <p class="ver">Версия игры: 2</p>
   </section>
 
   <section class="controls" id="controls" hidden>
@@ -602,7 +610,7 @@ html.wide #game .level-head b { font-size: 1.4rem; }
     </div>
     <div class="bar">
       <div class="money"><span>Гривны</span><b id="money">0</b></div>
-      <div class="bar-btns"><button class="ghost small cheat-btn" id="cmdBtn" type="button" aria-label="Команды" hidden>К</button><button class="ghost small cheat-btn" id="cheatBtn" type="button" aria-label="Читы" hidden>Ч</button><button class="ghost small pause-btn" id="pauseBtn" type="button" aria-label="Пауза"><span></span><span></span></button><button class="ghost small" id="menuBtn" type="button">В меню</button></div>
+      <div class="bar-btns"><button class="ghost small cheat-btn" id="cmdBtn" type="button" aria-label="Команды" hidden>К</button><button class="ghost small cheat-btn" id="spyBtn" type="button" aria-label="Игроки" hidden>П</button><button class="ghost small cheat-btn" id="cheatBtn" type="button" aria-label="Читы" hidden>Ч</button><button class="ghost small pause-btn" id="pauseBtn" type="button" aria-label="Пауза"><span></span><span></span></button><button class="ghost small" id="menuBtn" type="button">В меню</button></div>
     </div>
 
     <div class="stage" id="stage">
@@ -644,7 +652,7 @@ html.wide #game .level-head b { font-size: 1.4rem; }
     </div>
     <div class="pass-modal" id="listModal" hidden>
       <div class="pass-box"><h3>Все пароли</h3>
-        <ul class="pass-list"><li><b>2018</b>Бесплатно открыть читы, кнопка «Ч»</li><li><b>8102</b>Убрать читы</li><li><b>1010</b>Открыть команды, кнопка «К»</li><li><b>1020</b>Открыть все локации бесплатно</li><li><b>9120</b>Показать эту табличку</li></ul>
+        <ul class="pass-list"><li><b>2018</b>Бесплатно открыть читы, кнопка «Ч»</li><li><b>8102</b>Убрать читы</li><li><b>1010</b>Открыть команды, кнопка «К»</li><li><b>1020</b>Открыть все локации бесплатно</li><li><b>1002</b>Кнопка «П» в сетевой игре: смотреть за игроками и банить</li><li><b>9120</b>Показать эту табличку</li></ul>
         <button type="button" class="primary" id="listClose">Закрыть</button>
       </div>
     </div>
@@ -655,6 +663,15 @@ html.wide #game .level-head b { font-size: 1.4rem; }
         <p id="cmdMsg" class="pass-msg"></p>
         <div class="pass-row"><button type="submit" class="primary">Ввести</button><button type="button" class="ghost" id="cmdCancel">Отмена</button></div>
       </form>
+    </div>
+    <div class="spy-bar" id="spyBar" hidden><b id="spyName"></b><div><button type="button" class="primary" id="spyBan">Бан</button><button type="button" class="ghost" id="spyBack">Назад к себе</button></div></div>
+    <div class="pass-modal" id="spyModal" hidden>
+      <div class="pass-box">
+        <h3 id="spyTitle">Кто сейчас играет</h3>
+        <p class="p-note" id="spyNote"></p>
+        <div class="spy-list" id="spyList"></div>
+        <button type="button" class="ghost" id="spyClose">Закрыть</button>
+      </div>
     </div>
     <div class="pass-modal" id="adminModal" hidden>
       <div class="pass-box admin">
@@ -715,7 +732,7 @@ window.__STANDALONE = 1;
 window.addEventListener("error", function (e) {
   if (!e.message) return;
   var b = document.getElementById("errBanner");
-  if (!b) { b = document.createElement("div"); b.id = "errBanner"; document.body.appendChild(b); }
+  if (!b) { b = document.createElement("div"); b.id = "errBanner"; b.title = "Нажми, чтобы закрыть"; b.onclick = function () { b.remove(); }; document.body.appendChild(b); }
   b.textContent += (e.message || "Ошибка") + (e.filename ? "  (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : "") + "\n";
 }, true);
 </script>
@@ -742,7 +759,7 @@ if (typeof THREE === "undefined") {
   var shopBal = $("shopBal"), itemsEl = $("items");
 
   /* ---------- сохранение ---------- */
-  var save = { money: 0, level: 1, speed: 0, income: 0, acid: false, cheats: false, cmd: false, best: 0, loc: 0, wx: "winter", day: false, locsAll: false };
+  var save = { money: 0, level: 1, speed: 0, income: 0, acid: false, cheats: false, cmd: false, spy: false, best: 0, loc: 0, wx: "winter", day: false, locsAll: false };
   /* игроки: у каждого своё сохранение и свои настройки. Самое первое сохранение (без имени) достаётся первому игроку */
   var SAVE0 = JSON.stringify(save), WXS = ["winter", "spring", "summer", "autumn"];
   var event = { holiday: "ny", wx: "winter" }, players = [], curP = null;
@@ -1628,7 +1645,7 @@ if (typeof THREE === "undefined") {
   var NET = null, netEl = $("net"), netMsgTimer = 0;
   function myName() { var p = players.filter(function (q) { return q.id === curP; })[0]; return p ? p.name : "Игрок"; }
   /* адрес игры в интернете: если игра открыта со своего сайта, он определяется сам */
-  var GAME_URL = "";
+  var GAME_URL = "https://anutikglam-sudo.github.io/psychic-garbanzo/";
   var SITE = window.__STANDALONE && /^https?:$/.test(location.protocol) ? location.origin + location.pathname : GAME_URL, pendingJoin = "";
   var SLOTS = ["p0", "p1", "p2", "p3", "p4", "p5", "p6", "p7"], ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   function cleanCode(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); }
@@ -1636,10 +1653,14 @@ if (typeof THREE === "undefined") {
   function newCode() { var r = new Uint32Array(8), s = ""; try { crypto.getRandomValues(r); } catch (e) { for (var j = 0; j < 8; j++) r[j] = Math.random() * 4294967296; } for (var i = 0; i < 8; i++) s += ABC[r[i] % ABC.length]; return s; }
   function netStatus(txt, bad) { $("netStatus").textContent = txt; $("netStatus").classList.toggle("bad", !!bad); }
   function inviteUrl() { return SITE ? SITE + "?game=" + NET.code : ""; }
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), lateCode = "";
+  function canNet() { return typeof window.RTCPeerConnection === "function"; }
+  function webUrl() { return (SITE || GAME_URL) + (lateCode ? "?game=" + lateCode : ""); }
+  function outUrl() { var u = webUrl(); return IOS ? "x-safari-" + u : /Android/.test(navigator.userAgent) ? u.replace(/^https?:/, "intent:") + "#Intent;scheme=https;package=com.android.chrome;end" : u; }
   function renderNet() {
-    var on = !!NET, sa = !!window.__STANDALONE; $("netOff").hidden = sa; $("netForm").hidden = !sa || on; $("netLobby").hidden = !on; $("netMe").textContent = myName();
-    $("netOffTxt").textContent = GAME_URL ? "Вместе играют на сайте игры. Открой его сам и отправь эту ссылку друзьям." : "Вместе играют на сайте игры, а он ещё не открыт. Скоро здесь появится ссылка.";
-    $("siteCopy").hidden = $("siteOpen").hidden = !GAME_URL; if (GAME_URL) $("siteOpen").href = GAME_URL;
+    var on = !!NET, sa = !!window.__STANDALONE, rtc = canNet(), bad = sa && !rtc; $("netOff").hidden = sa && rtc; $("netForm").hidden = !sa || on || bad; $("netLobby").hidden = !on; $("netMe").textContent = myName();
+    $("netOffTxt").textContent = bad ? "В этом окне телефоны не могут соединиться: игра открыта внутри другого приложения или как файл. Нажми синюю кнопку, и она откроется в браузере. Не открылась? Скопируй ссылку и вставь её в " + (IOS ? "Safari." : "Chrome.") : "Вместе играют на сайте игры. Нажми синюю кнопку, и он откроется.";
+    $("siteOpen").textContent = bad ? (IOS ? "Открыть в Safari" : "Открыть в браузере") : "Открыть игру"; $("siteOpen").href = bad ? outUrl() : GAME_URL; $("siteOpen").target = bad ? "_self" : "_blank";
     if (!on) return;
     var host = NET.role === "host", u = inviteUrl(); $("inviteBox").hidden = !host;
     $("inviteTxt").textContent = u ? "Отправь друзьям эту ссылку. По ней они сразу попадут к тебе." : "Отправь друзьям файл игры и этот код. Они нажмут «Сетевая игра» и впишут его.";
@@ -1659,13 +1680,13 @@ if (typeof THREE === "undefined") {
   $("netCreate").addEventListener("click", function () { netConnect("host", newCode()); });
   $("joinForm").addEventListener("submit", function (e) { e.preventDefault(); var c = cleanCode($("joinCode").value); if (c.length < 8) { $("netErr").textContent = "В коде 8 букв и цифр"; return; } netConnect("guest", c); });
   $("inviteCopy").addEventListener("click", function () { if (NET) copyText(inviteUrl() || NET.code, this); });
-  $("siteCopy").addEventListener("click", function () { copyText(GAME_URL, this); });
+  $("siteCopy").addEventListener("click", function () { copyText(webUrl(), this); });
   $("inviteShare").addEventListener("click", function () { if (!NET) return; var u = inviteUrl(), d = { title: "Бегство от зомби", text: u ? "Заходи играть со мной в «Бегство от зомби»!" : "Код для игры «Бегство от зомби»: " + NET.code }; if (u) d.url = u; try { navigator.share(d).catch(function () {}); } catch (e) {} });
   $("netStop").addEventListener("click", function () { netLeave(); renderNet(); });
   $("netGo").addEventListener("click", function () { if (NET && NET.role === "host") netStart(NET.level); });
   /* пришли по ссылке друга */
   (function () { try { var m = /[?&]game=([A-Za-z0-9]{8})\b/.exec(location.search); if (m && window.__STANDALONE) { pendingJoin = m[1].toUpperCase(); history.replaceState(null, "", location.pathname); } } catch (e) {} })();
-  function joinPending() { if (!pendingJoin) return; var c = pendingJoin; pendingJoin = ""; openNet(); netConnect("guest", c); }
+  function joinPending() { if (!pendingJoin) return; var c = pendingJoin; pendingJoin = ""; if (!canNet()) { lateCode = c; openNet(); return; } openNet(); netConnect("guest", c); }
 
   function loadPeer(ok, fail) {
     if (window.Peer) return ok(); var urls = ["https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js", "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"];
@@ -1679,7 +1700,7 @@ if (typeof THREE === "undefined") {
     loadPeer(function () { if (NET === n) netPeer(n); }, function () { if (NET === n) netStatus("Не загрузилась связь. Проверь интернет и попробуй ещё раз", true); });
   }
   function netPeer(n) {
-    var p, o = window.__peerOpts || {}; try { p = n.role === "host" ? new Peer(n.room, o) : new Peer(o); } catch (e) { netStatus("Этот браузер не умеет играть по сети. Открой игру в Safari или Chrome", true); return; }
+    var p, o = window.__peerOpts || {}; try { p = n.role === "host" ? new Peer(n.room, o) : new Peer(o); } catch (e) { netStatus("Связь не запустилась. Обнови страницу и попробуй ещё раз", true); return; }
     n.peer = p;
     p.on("open", function () { if (NET !== n) return; if (n.role === "host") netStatus("Жду друзей. Не закрывай игру"); else { netStatus("Захожу к другу…"); dial(n); } });
     p.on("connection", function (c) {
@@ -1687,6 +1708,8 @@ if (typeof THREE === "undefined") {
       var who = null;
       c.on("open", function () {
         if (NET !== n) return; who = SLOTS.filter(function (k) { return k !== "p0" && !n.conns[k]; })[0];
+        var did = c.metadata && typeof c.metadata.did === "string" ? c.metadata.did.slice(0, 32) : "", bn = did && readBans().filter(function (q) { return q.d === did; })[0]; c.did = did;
+        if (bn) { who = null; try { c.send({ t: "ban", u: bn.u }); } catch (e) {} setTimeout(function () { try { c.close(); } catch (e) {} }, 600); return; }
         if (!who) { try { c.send({ t: "full" }); } catch (e) {} setTimeout(function () { try { c.close(); } catch (e) {} }, 500); return; }
         n.conns[who] = c; n.here[who] = 1; n.names[who] = cleanName(c.metadata && c.metadata.name); n.pl[who] = netActor(who); renderNet(); netStatus("Можно начинать!"); netWho(); if (n.on) { netSend(who, netMap()); netNote(n.names[who] + ": теперь с вами"); }
       });
@@ -1697,27 +1720,58 @@ if (typeof THREE === "undefined") {
     p.on("error", function (e) {
       if (NET !== n) return; var ty = (e && e.type) || "unknown";
       if (ty === "peer-unavailable") { if (n.tries++ < 20) { netStatus("Друг ещё не создал игру или закрыл её. Жду…"); setTimeout(function () { dial(n); }, 3000); } else netStatus("Игра не найдена. Попроси у друга новую ссылку", true); }
-      else if (ty === "browser-incompatible") netStatus("Этот браузер не умеет играть по сети. Открой игру в Safari или Chrome", true);
+      else if (ty === "browser-incompatible") netStatus("Связь не запустилась в этом окне. Нажми «Выйти» и открой игру в " + (IOS ? "Safari" : "Chrome"), true);
       else if (!p.open && !n.on && !Object.keys(n.here).length) { if (n.tries++ > 15) { netStatus("Связь не получилась (" + ty + "). Проверь интернет", true); return; } netStatus("Связь не получилась (" + ty + "). Пробую ещё раз…", true); try { p.destroy(); } catch (e3) {} setTimeout(function () { if (NET === n && n.peer === p) netPeer(n); }, 4000); }
       else if (!n.on && n.role === "guest") { netStatus("Телефоны пока не соединились (" + ty + "). Пробую ещё раз…", true); setTimeout(function () { dial(n); }, 4000); }
     });
   }
   function dial(n) {
-    if (NET !== n || !n.peer || n.peer.destroyed || n.here.p0) return; var c = n.peer.connect(n.room, { reliable: true, serialization: "json", metadata: { name: cleanName(myName()) } }); if (!c) return;
+    if (NET !== n || !n.peer || n.peer.destroyed || n.here.p0) return; var c = n.peer.connect(n.room, { reliable: true, serialization: "json", metadata: { name: cleanName(myName()), did: DID } }); if (!c) return;
     var tm = setTimeout(function () { if (NET === n && !n.here.p0 && !c.open) { netStatus("Телефоны пока не соединились. Попробуйте оба через один Wi-Fi. Пробую ещё раз…", true); try { c.close(); } catch (e) {} dial(n); } }, 15000);
     c.on("open", function () { clearTimeout(tm); if (NET !== n || n.here.p0) return; n.conns.p0 = c; n.here.p0 = 1; n.lastIn = performance.now(); n.pl.p0 = netActor("p0"); });
     c.on("data", function (d) { if (NET === n && n.conns.p0 === c) guestGot(d); });
     c.on("close", function () { clearTimeout(tm); if (NET === n && n.conns.p0 === c) netLost(n.full ? "Там уже 8 игроков, мест нет" : "Друг закрыл игру"); });
   }
+  function myLook() { return Math.round(Math.atan2(Math.sin(camAng + lookYaw), Math.cos(camAng + lookYaw)) * 100) / 100; }
+  function setLook(a, v) { if (typeof v === "number" && v > -4 && v < 4) a.look = v; }
+  /* бан: телефон запоминается по случайному номеру, список хранится у того, кто создаёт игру */
+  var DID = (function () { var d = lsGet("zombie-did-v1"); if (typeof d !== "string" || d.length < 12) { d = newCode() + newCode(); lsSet("zombie-did-v1", d); } return d; })();
+  function readBans() { var b = lsGet("zombie-bans-v1"), now = Date.now(); return (Array.isArray(b) ? b : []).filter(function (q) { return q && typeof q.d === "string" && (q.u === 0 || q.u > now); }); }
+  function banText(u) { return u === 0 ? "навсегда" : "до " + new Date(u).toLocaleString("ru-RU", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  var BANS = [["Навсегда", 0], ["На 1 год", 365 * 864e5], ["На 1 месяц", 30 * 864e5], ["На 1 день", 864e5], ["На 1 минуту", 6e4], ["Просто выгнать (может вернуться)", -1]];
+  function netBan(who, ms) {
+    var c = NET && NET.conns[who]; if (!c || NET.role !== "host") return; var nm = NET.names[who], u = ms > 0 ? Date.now() + ms : ms;
+    if (ms >= 0 && c.did) { var l = readBans().filter(function (q) { return q.d !== c.did; }); l.push({ d: c.did, n: nm, u: u }); lsSet("zombie-bans-v1", l.slice(-200)); }
+    netSend(who, { t: "ban", u: u }); if (NET.spy === who) spyStop(); netDrop(who); setTimeout(function () { try { c.close(); } catch (e) {} }, 600);
+    netNote(nm + (ms < 0 ? ": выгнан из игры" : ": бан " + banText(u)));
+  }
+  var spyPick = null;
+  function spyStop() { if (NET) NET.spy = null; $("spyBar").hidden = true; game.classList.remove("spying"); }
+  function spyOn(k) { if (!NET || !NET.pl[k]) return; clearHeld(); NET.spy = k; NET.pl[k].va = undefined; $("spyModal").hidden = true; $("spyName").textContent = "Смотришь глазами: " + NET.names[k]; $("spyBan").hidden = NET.role !== "host"; $("spyBar").hidden = false; game.classList.add("spying"); }
+  function renderSpy() {
+    var box = $("spyList"), host = NET.role === "host"; box.textContent = "";
+    function btn(a, b, fn, cls) { var q = document.createElement("button"), x = document.createElement("b"), y = document.createElement("span"); q.type = "button"; x.textContent = a; y.textContent = b; q.appendChild(x); q.appendChild(y); if (cls) q.className = cls; q.addEventListener("click", fn); box.appendChild(q); }
+    if (spyPick && NET.pl[spyPick]) {
+      var who = spyPick; $("spyTitle").textContent = "Бан: " + NET.names[who]; $("spyNote").textContent = "На сколько закрыть вход в твои игры?";
+      BANS.forEach(function (q) { btn(q[0], "", function () { spyPick = null; $("spyModal").hidden = true; netBan(who, q[1]); }); }); return;
+    }
+    spyPick = null; var ks = Object.keys(NET.pl); $("spyTitle").textContent = "Кто сейчас играет"; $("spyNote").textContent = ks.length ? "Нажми на игрока, чтобы посмотреть его глазами." + (host ? "" : " Банить может только тот, кто создал игру.") : "Кроме тебя, никого нет.";
+    ks.forEach(function (k) { var s = NET.pl[k].sus >= 2; btn(NET.names[k], s ? "похоже на читы" : "смотреть", function () { spyOn(k); }, s ? "sus" : ""); });
+    if (host) readBans().forEach(function (b) { btn(b.n, "бан " + banText(b.u) + ", снять", function () { lsSet("zombie-bans-v1", readBans().filter(function (q) { return q.d !== b.d; })); renderSpy(); }); });
+  }
+  $("spyBtn").addEventListener("click", function () { if (!NET || !NET.on) return; clearHeld(); spyPick = null; renderSpy(); $("spyModal").hidden = false; });
+  $("spyClose").addEventListener("click", function () { spyPick = null; $("spyModal").hidden = true; });
+  $("spyBack").addEventListener("click", spyStop);
+  $("spyBan").addEventListener("click", function () { if (!NET || !NET.spy) return; spyPick = NET.spy; renderSpy(); $("spyModal").hidden = false; });
   function netActor(who) { return { who: who, x: START.x, y: START.y, p: { x: START.x, y: START.y }, last: 0, steps: 0, ang: 0, seen: performance.now(), safe: 0 }; }
   function netSend(to, m) { var c = NET && NET.conns[to]; try { if (c && c.open) c.send(m); } catch (e) {} }
   function netAll(m) { if (NET) Object.keys(NET.conns).forEach(function (k) { netSend(k, m); }); }
   function netWho() { var l = ["p0"].concat(Object.keys(NET.here)).map(function (k) { return [SLOTS.indexOf(k), NET.names[k]]; }); Object.keys(NET.conns).forEach(function (k) { netSend(k, { t: "who", you: SLOTS.indexOf(k), l: l }); }); }
-  function netDrop(who) { delete NET.conns[who]; delete NET.here[who]; netKillRig(NET.pl[who]); delete NET.pl[who]; var gone = NET.names[who]; delete NET.names[who]; netWho(); renderNet(); netStatus(Object.keys(NET.here).length ? "Можно начинать!" : "Жду друзей. Не закрывай игру"); if (NET.on) netNote(gone + ": вышел из игры"); }
+  function netDrop(who) { if (NET.spy === who) spyStop(); delete NET.conns[who]; delete NET.here[who]; netKillRig(NET.pl[who]); delete NET.pl[who]; var gone = NET.names[who]; delete NET.names[who]; netWho(); renderNet(); netStatus(Object.keys(NET.here).length ? "Можно начинать!" : "Жду друзей. Не закрывай игру"); if (NET.on) netNote(gone + ": вышел из игры"); }
   function netKillRig(a) { if (a && a.rig) { G.scene.remove(a.rig.root); a.rig = null; } }
   function netRestore() { if (NET && NET.keep) { for (var k in NET.keep) if (k !== "holiday") save[k] = NET.keep[k]; event.holiday = NET.keep.holiday; NET.keep = null; } }
   function netLeave() {
-    if (!NET) return; netRestore(); var n = NET; NET = null; Object.keys(n.pl).forEach(function (k) { netKillRig(n.pl[k]); });
+    if (!NET) return; spyStop(); $("spyModal").hidden = true; netRestore(); var n = NET; NET = null; Object.keys(n.pl).forEach(function (k) { netKillRig(n.pl[k]); });
     try { if (n.peer) n.peer.destroy(); } catch (e) {} $("netNote").hidden = true; startBtn.disabled = false; $("pauseShopBtn").hidden = false; syncCheatUi();
   }
   function netLost(txt) { var was = NET && NET.on; netLeave(); if (was) goMenu(); if (was || !netEl.hidden) { openNet(); $("netErr").textContent = txt; } }
@@ -1735,15 +1789,23 @@ if (typeof THREE === "undefined") {
     var m = NET && NET.map; if (!m) return; function arr(s) { return Uint8Array.from(s, Number); }
     blocked = arr(m.b); pit = arr(m.pit); trap = arr(m.trap); human = { x: m.h[0], y: m.h[1] }; posts = m.g.map(function (q) { return { x: q[0], y: q[1] }; }); hasGuard = posts.length > 0;
   }
-  function netShow() { netEl.hidden = true; menu.hidden = true; NET.on = true; NET.won = false; ch.fly = ch.clip = ch.cash = ch.auto = false; $("pauseShopBtn").hidden = true; pauseScreen.hidden = true; goPlay(); startBtn.disabled = false; Object.keys(NET.pl).forEach(function (k) { var a = NET.pl[k]; a.x = START.x; a.y = START.y; a.p = { x: a.x, y: a.y }; a.safe = 0; }); }
+  function netShow() { NET.t0 = performance.now(); spyStop(); netEl.hidden = true; menu.hidden = true; NET.on = true; NET.won = false; ch.fly = ch.clip = ch.cash = ch.auto = false; $("pauseShopBtn").hidden = true; pauseScreen.hidden = true; goPlay(); startBtn.disabled = false; Object.keys(NET.pl).forEach(function (k) { var a = NET.pl[k]; a.x = START.x; a.y = START.y; a.p = { x: a.x, y: a.y }; a.safe = 0; }); }
   function netStart(lv) { NET.level = lv === END ? END + 1 : lv; NET.map = null; netShow(); netAll(netMap()); netNote("Вместе играют: " + NET.set.filter(function (n) { return n === NET.me || NET.here[n]; }).map(function (n) { return NET.names[n]; }).join(", ")); }
 
   function hostGot(who, d) {
     var a = NET.pl[who]; if (!a || !d || typeof d !== "object") return; a.seen = performance.now();
     if (d.t === "p" && cell(d.x) && cell(d.y)) {
-      netMove(a, d.x, d.y);
+      setLook(a, d.a); netCheck(a, d.x, d.y); netMove(a, d.x, d.y);
       if (NET.on && d.c && !NET.won && Math.abs(human.x - a.x) + Math.abs(human.y - a.y) <= 1) netFinish(who);
     } else if (d.t === "spring" && int(d.i, 0, N * N - 1) && trap[d.i]) { springTrap(d.i); netAll({ t: "spring", i: d.i }); }
+  }
+  /* ведущий замечает невозможные ходы: сквозь препятствия, прыжки, слишком быстро */
+  function netCheck(a, x, y) {
+    var now = performance.now(), dist = Math.abs(x - a.x) + Math.abs(y - a.y); if (!NET.on || state !== "running" || now - (NET.t0 || 0) < 3000 || !dist) return;
+    if (x === START.x && y === START.y) { a.hist = []; return; }
+    a.hist = (a.hist || []).filter(function (h) { return now - h[0] < 2500; }); a.hist.push([now, dist]);
+    var sum = a.hist.reduce(function (s, h) { return s + h[1]; }, 0);
+    if (blocked[y * N + x] === 1 || dist > 9 || sum > 60) { a.sus = (a.sus || 0) + 1; if (a.sus === 2) { if (save.spy) netNote("Похоже на читы: " + NET.names[a.who]); if (!$("spyModal").hidden) renderSpy(); } }
   }
   function netMove(a, x, y) { if (x === a.x && y === a.y) return; var far = Math.abs(x - a.x) + Math.abs(y - a.y) > 3; a.p = far ? { x: x, y: y } : { x: a.x, y: a.y }; a.x = x; a.y = y; a.last = performance.now(); a.steps++; if (!far) a.want = Math.atan2(y - a.p.y, x - a.p.x); }
   function guestGot(d) {
@@ -1752,6 +1814,7 @@ if (typeof THREE === "undefined") {
       if (!NET.keep) NET.keep = { loc: save.loc, wx: save.wx, day: save.day, locsAll: save.locsAll, holiday: event.holiday };
       save.loc = d.loc; save.wx = d.wx; save.day = !!d.day; save.locsAll = true; event.holiday = d.hol === "hw" ? "hw" : "ny"; NET.level = d.level; NET.map = d; netShow(); netNote("Ведущий: " + NET.names[h]);
     } else if (d.t === "full") NET.full = true;
+    else if (d.t === "ban" && typeof d.u === "number") netLost(d.u < 0 ? "Тебя выгнали из игры. Можно зайти снова по ссылке" : "У тебя бан в играх этого друга " + banText(d.u));
     else if (d.t === "who" && Array.isArray(d.l) && int(d.you, 1, 7)) {
       NET.me = SLOTS[d.you]; NET.here = { p0: 1 }; NET.names = {};
       d.l.slice(0, 8).forEach(function (q) { if (!Array.isArray(q) || !int(q[0], 0, 7)) return; var n = SLOTS[q[0]]; NET.names[n] = cleanName(q[1]); if (n !== NET.me) NET.here[n] = 1; });
@@ -1768,7 +1831,7 @@ if (typeof THREE === "undefined") {
         g.aggro = !!q[3]; if (q[4] && !g.fall) { g.fall = now; playFallVoices(g); } if (q[5] && !(g.trapUntil > now)) { g.trapUntil = now + 400; }
       });
       guards = guards.filter(function (g) { return seen[g.idx] || (g.fall && now - g.fall < 900); });
-      d.p.slice(0, 8).forEach(function (q) { var n = Array.isArray(q) && NET.set[q[0]]; if (!n || n === NET.me || !NET.names[n] || !cell(q[1]) || !cell(q[2])) return; if (!NET.pl[n]) NET.pl[n] = netActor(n); var a = NET.pl[n]; a.seen = now; netMove(a, q[1], q[2]); NET.here[n] = 1; });
+      d.p.slice(0, 8).forEach(function (q) { var n = Array.isArray(q) && NET.set[q[0]]; if (!n || n === NET.me || !NET.names[n] || !cell(q[1]) || !cell(q[2])) return; if (!NET.pl[n]) NET.pl[n] = netActor(n); var a = NET.pl[n]; a.seen = now; setLook(a, q[3]); netMove(a, q[1], q[2]); NET.here[n] = 1; });
     } else if (d.t === "caught") netDown(foe().got);
     else if (d.t === "spring" && int(d.i, 0, N * N - 1) && trap[d.i]) springTrap(d.i);
     else if (d.t === "won" && NET.set[d.by]) netWon(NET.set[d.by]);
@@ -1776,14 +1839,14 @@ if (typeof THREE === "undefined") {
   function netFinish(who) { if (NET.won) return; NET.won = true; netAll({ t: "won", by: NET.set.indexOf(who) }); netWon(who); }
   function netWon(who) {
     if (state === "won") return; state = "won"; clearHeld(); stopVoices(); pauseScreen.hidden = true;
-    var reward = 20 + 10 * save.income; save.money += reward; if (save.level === level) { save.level = level + 1; passed(level); } persist(); updateHud();
-    var host = NET.role === "host"; showMain("Денис пойман!", "Поймал: " + NET.names[who] + (who === NET.me ? " (ты)" : "") + ". Каждому +" + reward + " грн.", host ? "Следующий уровень" : "Ждём ведущего", false, host ? "netnext" : "netwait"); startBtn.disabled = !host;
+    var mine = who === NET.me, reward = mine ? 20 + 10 * save.income : 0; spyStop(); $("spyModal").hidden = true; save.money += reward; if (save.level === level) { save.level = level + 1; passed(level); } persist(); updateHud();
+    var host = NET.role === "host"; showMain(mine ? "Ты первый!" : "Денис пойман!", mine ? "Ты поймал Дениса и получаешь +" + reward + " грн. Остальные: 0 грн." : "Первым был игрок " + (NET.names[who] || "Игрок") + ", деньги у него. Ты: 0 грн.", host ? "Следующий уровень" : "Ждём ведущего", false, host ? "netnext" : "netwait"); startBtn.disabled = !host;
   }
   /* поймали или упал: в сетевой игре возвращаешься на старт, а друзья играют дальше */
   function netDown(txt) {
     var now = performance.now(); state = "running"; z.x = START.x; z.y = START.y; zp = { x: z.x, y: z.y }; zProg = 1; zLast = now; stuckUntil = now + 900; NET.safe = now + 3000; netNote(txt + ". Возвращаешься на старт"); netPos(true);
   }
-  function netPos(force, claim) { var now = performance.now(); if (NET.role !== "guest") return; if (force || NET.sx !== z.x || NET.sy !== z.y || now - (NET.sentAt || 0) > 250) { NET.sx = z.x; NET.sy = z.y; NET.sentAt = now; netSend(NET.set[0], { t: "p", x: z.x, y: z.y, c: claim ? 1 : 0 }); } }
+  function netPos(force, claim) { var now = performance.now(); if (NET.role !== "guest") return; if (force || NET.sx !== z.x || NET.sy !== z.y || now - (NET.sentAt || 0) > 250) { NET.sx = z.x; NET.sy = z.y; NET.sentAt = now; netSend(NET.set[0], { t: "p", x: z.x, y: z.y, a: myLook(), c: claim ? 1 : 0 }); } }
   /* Денис и враги смотрят на ближайшего игрока */
   function netNear(x, y) { var now = performance.now(), best = { a: null, x: z.x, y: z.y }, bd = now < (NET.safe || 0) || state === "falling" ? 900 : Math.abs(z.x - x) + Math.abs(z.y - y); Object.keys(NET.pl).forEach(function (k) { var a = NET.pl[k], d = now < a.safe ? 800 : Math.abs(a.x - x) + Math.abs(a.y - y); if (d < bd) { bd = d; best = { a: a, x: a.x, y: a.y }; } }); return best; }
   function netAs(x, y, fn) { var t = netNear(x, y), mine = z; if (!t.a) { fn(); return; } z = { x: t.x, y: t.y }; NET.target = t.a; try { fn(); } finally { z = mine; NET.target = null; } }
@@ -1797,10 +1860,10 @@ if (typeof THREE === "undefined") {
     if (NET.role === "host") {
       Object.keys(NET.pl).forEach(function (k) { if (now - NET.pl[k].seen > 12000) { try { NET.conns[k].close(); } catch (e) {} netDrop(k); } });
       if (state === "won") { if (now - (NET.sentAt || 0) > 1000) { NET.sentAt = now; netAll({ t: "hi" }); } return; }
-      if (now - (NET.sentAt || 0) >= 90) { NET.sentAt = now; netAll({ t: "s", h: [human.x, human.y], g: guards.map(function (g) { return [g.idx, g.x, g.y, g.aggro ? 1 : 0, g.fall ? 1 : 0, g.trapUntil > now ? 1 : 0]; }), p: [[NET.set.indexOf(NET.me), z.x, z.y]].concat(Object.keys(NET.pl).map(function (k) { return [NET.set.indexOf(k), NET.pl[k].x, NET.pl[k].y]; })) }); }
+      if (now - (NET.sentAt || 0) >= 90) { NET.sentAt = now; netAll({ t: "s", h: [human.x, human.y], g: guards.map(function (g) { return [g.idx, g.x, g.y, g.aggro ? 1 : 0, g.fall ? 1 : 0, g.trapUntil > now ? 1 : 0]; }), p: [[NET.set.indexOf(NET.me), z.x, z.y, myLook()]].concat(Object.keys(NET.pl).map(function (k) { return [NET.set.indexOf(k), NET.pl[k].x, NET.pl[k].y, NET.pl[k].look || 0]; })) }); }
     } else {
       netPos(false); var q = now - NET.lastIn; if (q > 25000) { netLost("Связь с ведущим пропала"); return; } if (q > 4000) netNote("Ждём ведущего…");
-      Object.keys(NET.pl).forEach(function (k) { if (k !== NET.set[0] && now - NET.pl[k].seen > 3000) { netKillRig(NET.pl[k]); delete NET.pl[k]; delete NET.here[k]; } });
+      Object.keys(NET.pl).forEach(function (k) { if (k !== NET.set[0] && now - NET.pl[k].seen > 3000) { if (NET.spy === k) spyStop(); netKillRig(NET.pl[k]); delete NET.pl[k]; delete NET.here[k]; } });
     }
   }
   function netDraw(now, t) {
@@ -1812,7 +1875,7 @@ if (typeof THREE === "undefined") {
         var col = ["#7dff6a", "#6ac8ff", "#ffb84a", "#ff8ad0", "#c79bff", "#fff27a", "#ff7a6a"][NET.set.indexOf(k) % 7], sp = new THREE.Sprite(new THREE.SpriteMaterial({ fog: false, depthTest: false, map: mkTex(512, 96, function (c) { c.font = "bold 58px Rubik, Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 12; c.lineJoin = "round"; c.strokeStyle = "#000"; c.strokeText(NET.names[k], 256, 50, 490); c.fillStyle = col; c.fillText(NET.names[k], 256, 50, 490); }) }));
         sp.scale.set(1.5, 0.28, 1); sp.position.y = 1.38; a.rig.root.add(sp);
       }
-      var q = clamp((now - a.last) / 230, 0, 1); a.ang += angDiff(a.ang, a.want || 0) * 0.2; a.rig.root.visible = state !== "cutscene";
+      var q = clamp((now - a.last) / 230, 0, 1); a.ang += angDiff(a.ang, a.want || 0) * 0.2; a.rig.root.visible = state !== "cutscene" && NET.spy !== k;
       a.rig.root.position.set(lerp(a.p.x, a.x, q) + 0.5, 0, lerp(a.p.y, a.y, q) + 0.5); a.rig.root.rotation.y = Math.PI / 2 - a.ang; poseWalk(a.rig, (a.steps + q) * Math.PI, now - a.last < 330, t);
     });
   }
@@ -2619,11 +2682,13 @@ if (typeof THREE === "undefined") {
     if (!G.ok || game.hidden || !blocked) return;
     var t = now / 1000;
     var zx = lerp(zp.x, z.x, zProg) + 0.5, zy = lerp(zp.y, z.y, zProg) + 0.5;
-    var va = camAng + lookYaw, fx = Math.cos(va), fy = Math.sin(va);
+    var va = camAng + lookYaw, sa = NET && NET.on && NET.spy && NET.pl[NET.spy];
+    if (sa) { var sq = clamp((now - sa.last) / 230, 0, 1); zx = lerp(sa.p.x, sa.x, sq) + 0.5; zy = lerp(sa.p.y, sa.y, sq) + 0.5; sa.va = sa.va === undefined ? sa.look || 0 : sa.va + angDiff(sa.va, sa.look || 0) * 0.18; va = sa.va; }
+    var fx = Math.cos(va), fy = Math.sin(va);
 
     var hero = G.hero;
     hero.root.position.set(zx, 0, zy); hero.root.rotation.y = Math.PI / 2 - zAng;
-    var moving = (state === "running" || state === "finishing") && zProg < 1;
+    var moving = (state === "running" || state === "finishing") && zProg < 1 && !sa;
     poseWalk(hero, (zSteps + zProg) * Math.PI, moving, t);
 
     G.cam.position.set(zx - fx * CAMBACK, CAMH, zy - fy * CAMBACK);
@@ -2753,7 +2818,7 @@ if (typeof THREE === "undefined") {
   }
 
   function beginStep(now) {
-    if (now < stuckUntil) return;
+    if (now < stuckUntil || (NET && NET.on && NET.spy)) return;
     var kx = joy.x, ky = joy.y;
     if (ch.auto) {
       bfsPits = true; var apath = bfs(z.x, z.y, human.x, human.y, false); bfsPits = false;
@@ -2929,7 +2994,7 @@ if (typeof THREE === "undefined") {
   var ch = { fly: false, clip: false, cash: false, auto: false }, flyH = 0, cashAt = 0, cashSave = 0;
   var cheatBtn = $("cheatBtn"), cheatPanel = $("cheatPanel");
   function syncCheatUi() {
-    var nt = NET && NET.on; cheatBtn.hidden = nt || !save.cheats; $("cmdBtn").hidden = nt || !save.cmd;
+    var nt = NET && NET.on; cheatBtn.hidden = nt || !save.cheats; $("cmdBtn").hidden = nt || !save.cmd; $("spyBtn").hidden = !(nt && save.spy);
     if (nt || !save.cheats) cheatPanel.hidden = true;
   }
   cheatBtn.addEventListener("click", function () { cheatPanel.hidden = !cheatPanel.hidden; });
@@ -2961,7 +3026,7 @@ if (typeof THREE === "undefined") {
     return ray.intersectObjects(meshes, false).length > 0;
   }
   function openPass() {
-    if (state === "running") pause();
+    clearHeld(); if (state === "running" && !(NET && NET.on)) pause();
     passInput.value = ""; passMsg.textContent = ""; passMsg.className = "pass-msg";
     passModal.hidden = false; try { passInput.focus(); } catch (e) {}
   }
@@ -2970,10 +3035,10 @@ if (typeof THREE === "undefined") {
   stage.addEventListener("pointerup", function (e) {
     var d = tapDown; tapDown = null;
     if (!d || d.id !== e.pointerId || state !== "running") return;
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 500) return;
-    if (!hitTree(e)) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 26 || performance.now() - d.t > 1200) return;
+    if (![[0, 0], [16, 0], [-16, 0], [0, 16], [0, -16]].some(function (o) { return hitTree({ clientX: d.x + o[0], clientY: d.y + o[1] }); })) return;
     var n = performance.now();
-    treeTaps = (n - treeTapAt < 2500) ? treeTaps + 1 : 1; treeTapAt = n;
+    treeTaps = (n - treeTapAt < 5000) ? treeTaps + 1 : 1; treeTapAt = n;
     if (treeTaps >= 3) { treeTaps = 0; openPass(); }
   });
   $("passCancel").addEventListener("click", closePass);
@@ -3000,13 +3065,17 @@ if (typeof THREE === "undefined") {
   });
   $("passForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var pv = passInput.value.trim();
+    var pv = passInput.value.replace(/\D/g, ""), nt = !!(NET && NET.on);
     if (pv === "8102") {
       save.cheats = false; ch.fly = ch.clip = ch.cash = ch.auto = false;
       cheatPanel.querySelectorAll(".ch").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
       persist(); syncCheatUi();
       passMsg.className = "pass-msg ok"; passMsg.textContent = "Читы выключены.";
-      setTimeout(closePass, 1200);
+      setTimeout(closePass, nt ? 2400 : 1200);
+    } else if (pv === "1002") {
+      save.spy = true; persist(); syncCheatUi();
+      passMsg.className = "pass-msg ok"; passMsg.textContent = NET && NET.on ? "Пароль верный! Кнопка «П» открыта." : "Пароль верный! Кнопка «П» появится в сетевой игре.";
+      setTimeout(closePass, 1800);
     } else if (pv === "1020") {
       save.locsAll = true; persist();
       passMsg.className = "pass-msg ok"; passMsg.textContent = "Все локации открыты! Они в меню под карандашом.";
@@ -3015,14 +3084,19 @@ if (typeof THREE === "undefined") {
       closePass(); $("listModal").hidden = false;
     } else if (pv === "1010") {
       save.cmd = true; persist(); syncCheatUi();
-      passMsg.className = "pass-msg ok"; passMsg.textContent = "Пароль верный! Кнопка «К» открыта.";
-      setTimeout(closePass, 1200);
+      passMsg.className = "pass-msg ok"; passMsg.textContent = nt ? "Пароль верный! Кнопка «К» появится в обычной игре." : "Пароль верный! Кнопка «К» открыта.";
+      setTimeout(closePass, nt ? 2400 : 1200);
     } else if (pv === "2018") {
-      if (save.cheats) { passMsg.className = "pass-msg ok"; passMsg.textContent = "Читы уже открыты."; passInput.value = ""; return; }
+      if (save.cheats) { passMsg.className = "pass-msg ok"; passMsg.textContent = nt ? "Читы открыты, но в сетевой игре они выключены." : "Читы уже открыты."; passInput.value = ""; return; }
       save.cheats = true; persist(); syncCheatUi();
-      passMsg.className = "pass-msg ok"; passMsg.textContent = "Пароль верный! Кнопка «Ч» открыта.";
-      setTimeout(closePass, 1200);
+      passMsg.className = "pass-msg ok"; passMsg.textContent = nt ? "Пароль верный! Кнопка «Ч» появится в обычной игре." : "Пароль верный! Кнопка «Ч» открыта.";
+      setTimeout(closePass, nt ? 2400 : 1200);
     } else { passMsg.className = "pass-msg"; passMsg.textContent = "Неверный пароль"; passInput.value = ""; }
+  });
+  /* крестик на каждой табличке */
+  [["passModal", "passCancel"], ["listModal", "listClose"], ["cmdModal", "cmdCancel"], ["spyModal", "spyClose"], ["adminModal", "adminClose"], ["spyBar", "spyBack"], ["cheatPanel", "cheatBtn"]].forEach(function (q) {
+    var el = $(q[0]), box = el.querySelector(".pass-box") || el, b = document.createElement("button"); b.type = "button"; b.className = "x-btn"; b.textContent = "✕"; b.setAttribute("aria-label", "Закрыть");
+    b.addEventListener("click", function (e) { e.stopPropagation(); $(q[1]).click(); }); box.insertBefore(b, box.firstChild);
   });
   window.__passTest = { open: openPass, hit: hitTree };
   /* насмешка над охранником + ядерка */
